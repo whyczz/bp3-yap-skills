@@ -22,6 +22,7 @@ existing artifact
 ```python
 def red_ink(artifact, expert=None):
     copy = duplicate(artifact)           # original never edited
+    icebox_hits = search_icebox(artifact)  # where we want to get to
     for slice in [output, inputs, data, state, fn, names, concepts]:
         teach(slice)                     # Observe
         orient(slice)                    # the 2-4 things that matter
@@ -52,6 +53,20 @@ because a review that rewrites its own evidence can never be
 re-run. The IIUC closes each round because the owner's
 cheapest correction arrives right after the read, not three
 slices later.
+
+## Icebox awareness
+
+Deferred direction is context, and it already lives somewhere:
+before round one, search the icebox (`docs/icebox/` where the
+repo has one) for entries naming this artifact, its quest or
+exp, or its concepts. Present hits in round one's Observe as
+"where we want to get to" — frozen sketches with promotion
+triggers, read for direction, never treated as settled design.
+When a round defers something, the deferral lands as an
+icebox entry (written with `/icebox` discipline, linked from
+the working copy), not as a prose line that evaporates at
+settle. The exit pack names every entry consulted and every
+entry frozen.
 
 ## When this fires
 
@@ -115,7 +130,7 @@ Observe -> Orient -> Decide -> Act -> IIUC -> next slice
 | 1 | Decision record | every settled decision, one line, before -> after, with its round |
 | 2 | Inputs behind them | Observed (final lay of the land), Oriented (priorities) |
 | 3 | Paths | original (untouched) + working copy |
-| 4 | Deliberately open | deferred questions, each with an owner |
+| 4 | Deliberately open | deferred questions, each with an owner or an icebox path; plus icebox entries consulted at walk start |
 | 5 | Final IIUC | the settled design in one read |
 | 6 | Proposed experiments | only when implementation follows; each exp written per Experiments below |
 
@@ -126,7 +141,7 @@ presented in this shape, in this order:
 
 ```text
 TL;DR -> demo -> diagram (ascii) -> pseudocode (python)
-      -> tables -> acceptance test (goal block) -> prose
+      -> tables -> acceptance test (goal block) -> prose -> tests
 prose = context, why, how we got here, edge cases
 code  = what we're gonna do
 ```
@@ -139,12 +154,39 @@ code  = what we're gonna do
 | Tables | intent, lane, output, acceptance that fails today, depends-on; cases and gates |
 | Acceptance test | one goal-shaped block: `objective`, `prove by`, `done when` (the exact observation) |
 | Prose | context, why the exp exists, how we got here, edge cases |
+| Tests | the test split, both kinds proposed: **known cases** (named examples — boundaries, goldens, exact shapes; fast, legible when red) and **property-based** (law + generator; breadth). Either kind may be omitted only as a stated one-line decision; silence is not a decision |
 
 An exp whose acceptance passes today gets sent back: a check
 that cannot fail is a hope, and hopes do not gate builds. An
+exp whose tests never state both kinds — or a justified
+omission of one — is unfinished the same way. An
 exp with no demo and no runnable goal block is unfinished
 spec. The design file itself gets the same treatment at its
 scale: a Demos section up front, traces honestly labeled.
+
+## Quest-level functional tests
+
+When the artifact is a whole quest (or another multi-exp
+design), add a closing functional pass after the per-exp
+tests. These are not larger unit tests: they drive the
+public interfaces end to end — CLI, workflow, files, git
+artifacts — and prove the exps compose into the quest's
+promise. Put the cases at the end of the working copy,
+after all exp sections. Each case names its starting
+state, the actions taken, the exact observable result,
+and its evidence label.
+
+Cover, where they apply: the happy path across the whole
+quest; one refusal or failure path with state unchanged;
+the human gate and recovery from it; crash or restart with
+state reconstructed from the record; and consistency
+across surfaces (JSON verdict, ledger, files, human view).
+
+Separate true end-to-end cases (real harness, real
+processes) from functional fixtures (same public path in a
+fake repo) and label which is which. A quest whose
+functional cases only restate per-exp tests is unfinished.
+A quest proposing only design traces must say so plainly.
 
 ## Rules
 

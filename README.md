@@ -25,6 +25,8 @@ tool blocking, or runtime code belongs in bp3 control or worker.
 | `swipe` | External-repo adoption report with citations |
 | `tldr` | Read-only primer over a diff for a human reviewer |
 | `debug` | Root cause proven before any fix |
+| `code-writer` | Write code in the repo's own patterns, with committed tests |
+| `code-reviewer` | Diff review for defects: correctness, patterns, comments, with a land verdict |
 | `verify` | Fresh checks and exact outputs before "done" |
 | `commit` | Commit message: TL;DR, For humans, For LLMs |
 | `add-skill` | Gatekeeper for adding the next skill |
