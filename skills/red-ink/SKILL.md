@@ -1,6 +1,6 @@
 ---
 name: red-ink
-description: "Present an existing design back to its owner in rounds until they say they are happy: copy the design first (original untouched), walk output first, then system inputs, then internals (data, state, functions, names, concepts); every round is Observe (teach) -> Orient (what matters) -> Decide (one detailed question, the owner's call) -> Act (one settled edit to the copy), closing with an IIUC playback and, at the end, a decision record plus proposed experiments. Use for Socratic design review of an existing artifact. Not for one-shot adversarial review (red-chair), authoring a new design (design), or interviewing an unclear request (ask, grill)."
+description: "Present an existing design back to its owner in rounds until they say they are happy: copy the design first (original untouched), walk output first, then system inputs, then internals (data, state, functions, names, concepts); every round is Observe (teach) -> Orient (what matters) -> Decide (one detailed question, the owner's call) -> Act (one settled edit to the copy), closing with an IIUC playback and, at the end, a red chair of the settled design plus a decision record and proposed experiments (critical/major red-chair concerns appended as experiments). Use for Socratic design review of an existing artifact. Not for one-shot adversarial review (red-chair), authoring a new design (design), or interviewing an unclear request (ask, grill)."
 ---
 
 # Red ink
@@ -31,7 +31,10 @@ def red_ink(artifact, expert=None):
         playback()                       # IIUC: settled / changed / open
         if owner.happy:
             break
-    return exit_pack(decisions, open_questions, experiments)
+    chair = red_chair(copy)              # closing pass on the settled design
+    exps = experiments + [concern_exp(c) for c in chair
+                          if c.severity in (critical, major)]
+    return exit_pack(decisions, open_questions, exps, chair)
 ```
 
 ## Context
@@ -80,8 +83,11 @@ entry frozen.
 
 ## The walk
 
-Output first. A design whose output is wrong earns no internals
-discussion.
+Before round one: the opening attack (see Red chair at
+the ends) — one strongest attack, named in round one's
+Observe. Output first after that, unless the attack
+reorders the walk. A design whose output is wrong earns
+no internals discussion.
 
 | Slice | Question it answers |
 |---|---|
@@ -120,7 +126,7 @@ Observe -> Orient -> Decide -> Act -> IIUC -> next slice
 | owner defers a question | record it under Deliberately open, with an owner; move on only when the owner says so |
 | later decision reopens a settled slice | re-present that slice; the rest stay settled |
 | a full pass completes | ask: another pass, or settle |
-| owner says happy / settle | produce the exit pack, in order |
+| owner says happy / settle | red-chair the settled design (below), then produce the exit pack, in order |
 | owner adopts the copy | move the working copy over the original (`mv`, never a merge), set the lifecycle status the owner names; the old original survives in git history, and a recovery snapshot is saved first when the tooling offers one |
 
 ## Exit pack
@@ -132,7 +138,36 @@ Observe -> Orient -> Decide -> Act -> IIUC -> next slice
 | 3 | Paths | original (untouched) + working copy |
 | 4 | Deliberately open | deferred questions, each with an owner or an icebox path; plus icebox entries consulted at walk start |
 | 5 | Final IIUC | the settled design in one read |
-| 6 | Proposed experiments | only when implementation follows; each exp written per Experiments below |
+| 6 | Red chair of the settled design | the closing adversarial pass (below): findings with severity and evidence, including what the design survived |
+| 7 | Proposed experiments | only when implementation follows; each exp written per Experiments below — including the concern experiments the closing red chair owes (below) |
+
+## Red chair at the ends
+
+Two asymmetric passes, never a third in the middle (the
+walk itself is the middle):
+
+- **Opening attack (beginning, light).** Before round
+  one, name the single strongest attack on the design
+  as-is — how it most plausibly fails — in two or three
+  sentences, read-only, no findings list. It seeds round
+  one's Orient: if the attack is load-bearing, the walk
+  starts at the slice it threatens instead of Output by
+  rote. It produces no experiments; at the start, nothing
+  is settled enough to owe proof.
+- **Closing red chair (end, full).** When the owner says
+  happy/settle, attack the *settled* design with the
+  `red-chair` discipline (severity-ordered findings,
+  evidence per claim, what it survived). Then every
+  **critical or major** concern ends in exactly one of
+  two places: settled by reopening the slice it attacks
+  (the walk resumes; settle was premature), or appended
+  as a **concern experiment** in the exit pack — an exp
+  in the Experiments shape whose acceptance proves the
+  design, as settled, addresses the concern. Minor
+  concerns go to Deliberately open. A critical/major
+  concern with neither a reopened slice nor an exp
+  blocks the exit pack: do not present a clean settle
+  over it.
 
 ## Experiments
 
