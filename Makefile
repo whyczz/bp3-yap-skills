@@ -1,4 +1,4 @@
-.PHONY: check test lint package render hooks install install-skills
+.PHONY: check test lint package render hooks install install-skills release publish
 
 check: lint
 	./scripts/yap check
@@ -40,3 +40,18 @@ ifneq (,$(filter install-skills,$(MAKECMDGOALS)))
 .PHONY: $(EXTRA_GOALS)
 $(EXTRA_GOALS): ; @:
 endif
+
+# --- release (shared mechanism, vendored from bp3; release-script v1) ---
+RELEASE_VERSION := $(shell tr -d ' \r\n' < VERSION)
+RELEASE_ARTIFACT := dist/bp3-yap-skills-v$(RELEASE_VERSION).tar.gz
+
+release:
+	@./scripts/release-check VERSION >/dev/null
+	./scripts/yap plugin --harness pi,claude,codex,muse
+	mkdir -p dist
+	tar -czf $(RELEASE_ARTIFACT) generated
+	cd dist && shasum -a 256 $$(basename $(RELEASE_ARTIFACT)) > $$(basename $(RELEASE_ARTIFACT)).sha256
+	@echo "released $(RELEASE_ARTIFACT)"
+
+publish: release
+	./scripts/release-publish $(RELEASE_ARTIFACT) $(RELEASE_ARTIFACT).sha256
