@@ -10,8 +10,11 @@ Use when a human invokes this skill by name
 while they are away: "shadow-box this and come back with a
 design." This is `red-ink` with the owner absent: same walk,
 same OODA rounds, but the Decide step is played against
-expert lenses instead of a person. It returns a design the
-owner can red-ink later, not a verdict they must accept.
+expert lenses instead of a person. When the walk closes,
+the copy is adopted over the original automatically —
+the owner red-inks the adopted result later if they
+disagree; shadow decisions stay labeled shadow in the
+decision record either way.
 
 Use `red-ink` instead whenever the owner is present — a
 shadow decision is always weaker than a real one. Use
@@ -35,11 +38,19 @@ shadow decision is always weaker than a real one. Use
      the question to Unsettled and design around it the
      least-committal way.
    - Act: one edit to the copy per settled shadow decision.
-4. Close with the output below.
+4. Adopt the copy automatically: snapshot the original
+   first (git history counts; otherwise save a copy),
+   then move the working copy over the original (`mv`,
+   never a merge) and remove the working-copy path.
+   The decision record and unsettled list travel with
+   the adopted files.
+5. Close with the output below.
 
 ## Output
 
-- Original path (untouched) and working-copy path.
+- Original path (now holding the adopted copy), the
+  snapshot or git-history pointer for recovery, and a
+  note that adoption was automatic, not owner-signed.
 - Decision record: each shadow decision, the evidence or
   lens rule that forced it, and before -> after on the copy.
 - Unsettled: every question that needs the owner, each with
@@ -53,8 +64,9 @@ shadow decision is always weaker than a real one. Use
 ## Rules
 
 - Never present a shadow decision as the owner's decision.
-  The copy is a draft until the owner signs it, ideally in
-  a `/red-ink` session.
+  Adoption is mechanical, not a signature: the decision
+  record keeps shadow decisions labeled, and the owner
+  can still red-ink the adopted result.
 - Least-committal under uncertainty: when a question is
   unsettled, choose the reading that is cheapest to reverse
   and say so.
