@@ -15,6 +15,14 @@ lens's standing defaults.
 - Calls: the verb surface. One noun door, verbs after the
   name (`tool <thing> <verb>`); one concept, one spelling,
   everywhere — files, CLI, docs, chat.
+- Short verbs: where agents are the primary typists, a
+  single-letter verb with its full word as alias
+  (`tool q c|r|u|d` for create/read/update/delete) — one
+  implementation, both spellings exercised in tests, or
+  the alias is a rumor. The letter keeps agent calls
+  short; the full word keeps the surface
+  newcomer-guessable. Reserved names cover both
+  spellings. (session: bp3 q CRUD letters)
 - Verdicts: machine-readable output on stdout (JSON where a
   program consumes it), human text on stderr. Every read and
   every write returns the same verdict shape; a write's

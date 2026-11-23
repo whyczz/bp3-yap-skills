@@ -32,6 +32,8 @@ tool blocking, or runtime code belongs in bp3 control or worker.
 | `add-skill` | Gatekeeper for adding the next skill |
 | `red-ink` | Present an existing design in rounds until the owner is happy; copy-first edits |
 | `auto-red-ink` | Headless red-ink against expert lenses; returns design plus unsettled questions |
+| `diff` | Owner-edited review loop on a `.2b-reviewed.md` copy: resave, classify, answer in place |
+| `red-ink-diff` | The `/diff` loop with red-ink's slice walk, closing red chair, and exit pack |
 | `expert-cli` | CLI design lens: output, inputs, internals, with CLI rules |
 
 A new skill enters through the `add-skill` gates; scaffolding alone is not approval.
@@ -101,7 +103,7 @@ TODOs that intentionally fail checks until the skill is authored.
 make render                      # copy static skills into all harness layouts
 ./scripts/yap render --harness pi
 make package                     # plugin/package bundles for every harness
-./scripts/yap plugin --harness pi,claude,codex,muse
+./scripts/yap plugin --harness pi,claude,codex,muse,gemini
 ```
 
 `render` and `plugin` copy each `SKILL.md` byte-for-byte. `render` defaults
@@ -147,6 +149,7 @@ For a single global harness, `--target DIR` overrides that base.
 | Claude | `.claude/skills` | `~/.claude` |
 | Codex | `.agents/skills` | `~/.agents` |
 | Muse | `.agents/skills` | `$XDG_CONFIG_HOME/muse` or `~/.config/muse` |
+| Gemini | `.agents/skills` | `~/.gemini/config` |
 
 Global skills live under `skills/` in each base. Pi also installs prompt
 wrappers under `.pi/prompts` (project) or `prompts/` (global).
@@ -166,6 +169,7 @@ Reinstalling updates the embedded guide, including existing summary-only blocks.
 | Claude | `CLAUDE.md` | `<global base>/CLAUDE.md` |
 | Codex | `AGENTS.md` | `$CODEX_HOME/AGENTS.md` or `~/.codex/AGENTS.md` |
 | Muse | `AGENTS.md` | `<global base>/AGENTS.md` |
+| Gemini | `GEMINI.md` | `<global base>/GEMINI.md` |
 
 An explicit global `--target DIR` places instructions in that directory,
 including for Codex; use it as a staging/profile target, not as a change to

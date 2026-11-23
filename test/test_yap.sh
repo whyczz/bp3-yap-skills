@@ -24,8 +24,8 @@ fixture() {
 fixture_count=0
 "$yap" check --root "$repo"
 "$yap" render --root "$repo" --all --out "$work/rendered" > /dev/null
-"$yap" plugin --root "$repo" --harness pi,claude,codex,muse --out "$work/plugins" > /dev/null
-for h in pi claude codex muse; do
+"$yap" plugin --root "$repo" --harness pi,claude,codex,muse,gemini --out "$work/plugins" > /dev/null
+for h in pi claude codex muse gemini; do
   skills_dir=$(jq -r --arg h "$h" '.[$h].skills_dir' "$repo/harnesses.json")
   for source in "$repo"/skills/*/SKILL.md; do
     id=$(basename "$(dirname "$source")")
@@ -38,6 +38,7 @@ assert jq -e '.skills == "./skills/"' "$work/plugins/codex/bp3/.codex-plugin/plu
 skill_count=$(find "$repo/skills" -name SKILL.md -type f | wc -l | tr -d ' ')
 assert jq -e --argjson count "$skill_count" '.schemaVersion == 1 and (.capabilities.skills | length == $count)' "$work/plugins/muse/bp3/.muse-plugin/plugin.json"
 assert jq -e '.name == "bp3"' "$work/plugins/claude/bp3/.claude-plugin/plugin.json"
+assert jq -e '.name == "bp3"' "$work/plugins/gemini/bp3/.gemini-plugin/plugin.json"
 assert grep -Fq '/bp3:{skill}' "$work/plugins/claude/bp3/README.md"
 assert grep -Fq '${ARGUMENTS:-}' "$work/plugins/pi/bp3/prompts/iiuc.md"
 assert test "$(yq --front-matter=extract '.description' "$work/plugins/pi/bp3/prompts/tldr.md")" = "$(yq --front-matter=extract '.description' "$repo/skills/tldr/SKILL.md")"
@@ -145,7 +146,7 @@ jq -n --arg hash "$hash" --arg prompt_hash "$prompt_hash" '{version:"0.1.0",harn
 assert cmp "$root/skills/demo/SKILL.md" "$legacy/skills/demo/SKILL.md"
 
 # Explicit retirement only; test every harness and both scope path shapes.
-for pair in pi:global pi:project claude:project codex:global muse:global; do
+for pair in pi:global pi:project claude:project codex:global muse:global gemini:global; do
   fixture
   h=${pair%:*}; scope=${pair#*:}; flag=-g
   [[ $scope != project ]] || flag=-p
@@ -279,10 +280,14 @@ fixture
 mkdir -p "$root/skills/anon-writer"
 cp "$repo/skills/anon-writer/SKILL.md" "$root/skills/anon-writer/"
 printf '| `anon-writer` | House voice |\n' >> "$root/README.md"
-for h in pi claude codex muse; do
+for h in pi claude codex muse gemini; do
   for flag in -g -p; do
     target="$work/voice-$h-$flag"
-    filename=AGENTS.md; [[ $h != claude ]] || filename=CLAUDE.md
+    case "$h" in
+      claude) filename=CLAUDE.md ;;
+      gemini) filename=GEMINI.md ;;
+      *) filename=AGENTS.md ;;
+    esac
     mkdir -p "$target"
     printf 'Keep this foreign instruction (no final newline).' > "$target/$filename"
     "$yap" install --root "$root" "$flag" --target "$target" --harness "$h" --json > "$work/voice-paths.json"
@@ -343,7 +348,7 @@ assert test ! -e "$work/voice-optout/AGENTS.md"
 assert test -f "$work/voice-optout/.pi/skills/anon-writer/SKILL.md"
 
 # Native global roots, notably Codex's separate skill/instruction homes.
-for h in pi claude codex muse; do
+for h in pi claude codex muse gemini; do
   home="$work/voice-home-$h"
   HOME="$home" PI_CODING_AGENT_DIR="$home/pi-agent" CODEX_HOME="$home/codex-profile" XDG_CONFIG_HOME="$home/xdg" \
     "$yap" install --root "$root" -g --harness "$h" > /dev/null
@@ -352,6 +357,7 @@ for h in pi claude codex muse; do
     claude) path="$home/.claude/CLAUDE.md" ;;
     codex) path="$home/codex-profile/AGENTS.md" ;;
     muse) path="$home/xdg/muse/AGENTS.md" ;;
+    gemini) path="$home/.gemini/config/GEMINI.md" ;;
   esac
   assert test -f "$path"
 done

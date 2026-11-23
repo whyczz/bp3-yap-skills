@@ -51,7 +51,7 @@ voice_plan() {
   voice_path=''
   [[ $voice == true && -f $root/skills/anon-writer/SKILL.md ]] || return 0
   filename=$(field "$h" instructions_file)
-  case "$filename" in AGENTS.md|CLAUDE.md) ;; *) die "missing or invalid instructions_file for $h" ;; esac
+  case "$filename" in AGENTS.md|CLAUDE.md|GEMINI.md) ;; *) die "missing or invalid instructions_file for $h" ;; esac
   # Codex's global skills and global instructions have different native homes.
   if [[ $h == codex && $scope == global && -z $target ]]; then
     voice_base=${CODEX_HOME:-$HOME/.codex}
@@ -172,7 +172,7 @@ install_one() {
       cp "$voice_output" "$voice_path"
     fi
     printf '%s\n' "$voice_path"
-    if [[ -e $(dirname "$voice_path")/AGENTS.override.md && $h != claude ]]; then
+    if [[ -e $(dirname "$voice_path")/AGENTS.override.md && $h != claude && $h != gemini ]]; then
       printf 'warning: AGENTS.override.md may shadow voice instructions: %s\n' "$voice_path" >&2
     fi
   fi
@@ -201,6 +201,7 @@ install_selected() {
         claude) base="$HOME/.claude" ;;
         codex) base="$HOME/.agents" ;;
         muse) base="${XDG_CONFIG_HOME:-$HOME/.config}/muse" ;;
+        gemini) base="$HOME/.gemini/config" ;;
       esac
     fi
     [[ $base == /* ]] || base="$PWD/$base"

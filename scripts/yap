@@ -99,6 +99,7 @@ plugin() {
       if $h == "claude" then . + {author:{name:"whyczz"}}
       elif $h == "codex" then . + {skills:"./skills/",interface:{displayName:"bp3 yap skills",shortDescription:"Human-invoked design skills",longDescription:"Portable yap skills for sync, design, and review.",developerName:"whyczz",category:"Productivity",capabilities:["Interactive","Read"]}}
       elif $h == "muse" then . + {schemaVersion:1,compat:{manifestDir:".muse-plugin"},capabilities:{skills:[$ids[] | {id:.,path:("./skills/" + . + "/SKILL.md")}]}}
+      elif $h == "gemini" then . + {author:{name:"whyczz"}}
       elif $h == "pi" then . + {name:"bp3-yap-skills",keywords:["pi-package"],pi:{skills:["./skills"],prompts:["./prompts/*.md"]}}
       else error("unsupported plugin harness") end
     ' > "$manifest"

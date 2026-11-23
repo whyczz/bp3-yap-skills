@@ -48,15 +48,24 @@ no daemons, no hooks.
    below). Match the surrounding code's shape: error handling,
    data shapes, layout, comment density. Comments state
    constraints, never narrate the change.
-5. Tests are committed collateral, not scratch: a behavior
+5. CLIs ship their own docs: every command, subcommand, and
+   door carries a docstring (one line: what it does, its
+   required flags, one example) written beside its dispatch,
+   and `-h`/`--help` at that same level prints it — plain
+   text to stdout, exit 0, no state read. Help text and the
+   grammar must not drift: a committed test asserts every
+   verb, edge, and flag named in help exists in the parser
+   (and vice versa). A CLI without per-command docstrings
+   and `-h`/`--help` is unfinished, however well it works.
+6. Tests are committed collateral, not scratch: a behavior
    change lands with the smallest focused test that can fail,
    in the project's own test home, in its existing style.
    Bug fixes reproduce the failure first when that is possible.
-6. Verify with the project's own gates (its check command,
+7. Verify with the project's own gates (its check command,
    its linters, the tests that cover what you touched). Never
    narrow a failing run to make it pass, and never claim a
    gate you skipped.
-7. Report: files changed with one-line roles, tests run with
+8. Report: files changed with one-line roles, tests run with
    outcomes, and what was not run and why. Stop there; landing
    and committing belong to the repo's own workflow.
 

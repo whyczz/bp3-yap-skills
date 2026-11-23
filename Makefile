@@ -14,7 +14,7 @@ render:
 	./scripts/yap render --all
 
 package:
-	./scripts/yap plugin --harness pi,claude,codex,muse
+	./scripts/yap plugin --harness pi,claude,codex,muse,gemini
 
 hooks:
 	./scripts/install-hooks.sh
@@ -22,11 +22,11 @@ hooks:
 # Compatibility: make install installs skills, not a compiled authoring binary.
 install: install-skills
 
-# make install-skills [pi|claude|codex|muse|all] [global|local-dir] [DIR=...]
+# make install-skills [pi|claude|codex|muse|gemini|all] [global|local-dir] [DIR=...]
 install-skills:
 	@harness='$(or $(word 2,$(MAKECMDGOALS)),pi)'; scope='$(or $(word 3,$(MAKECMDGOALS)),global)'; \
 	case "$$harness" in global|local|local-dir|project) scope="$$harness"; harness=pi ;; esac; \
-	if [ "$$harness" = all ]; then harness=pi,claude,codex,muse; fi; \
+	if [ "$$harness" = all ]; then harness=pi,claude,codex,muse,gemini; fi; \
 	case "$$scope" in \
 	  global) ./scripts/yap install --harness "$$harness" -g ;; \
 	  local|local-dir|project) \
@@ -47,7 +47,7 @@ RELEASE_ARTIFACT := dist/bp3-yap-skills-v$(RELEASE_VERSION).tar.gz
 
 release:
 	@./scripts/release-check VERSION >/dev/null
-	./scripts/yap plugin --harness pi,claude,codex,muse
+	./scripts/yap plugin --harness pi,claude,codex,muse,gemini
 	mkdir -p dist
 	tar -czf $(RELEASE_ARTIFACT) generated
 	cd dist && shasum -a 256 $$(basename $(RELEASE_ARTIFACT)) > $$(basename $(RELEASE_ARTIFACT)).sha256
