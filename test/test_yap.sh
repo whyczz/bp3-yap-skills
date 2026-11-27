@@ -399,4 +399,31 @@ printf '%s\n' '---' 'name: anon-writer' 'description: House voice.' '---' '' > "
 rejects "$yap" install --root "$root" -p --target "$work/voice-empty-guide"
 assert test ! -e "$work/voice-empty-guide"
 
+# Companion python-pseudocode-writer embeds alongside anon-writer in the managed voice block.
+fixture
+mkdir -p "$root/skills/anon-writer" "$root/skills/python-pseudocode-writer"
+cp "$repo/skills/anon-writer/SKILL.md" "$root/skills/anon-writer/"
+cp "$repo/skills/python-pseudocode-writer/SKILL.md" "$root/skills/python-pseudocode-writer/"
+printf '| `anon-writer` | House voice |\n| `python-pseudocode-writer` | Companion style |\n' >> "$root/README.md"
+target="$work/voice-companion"
+"$yap" install --root "$root" -g --target "$target" --harness gemini > /dev/null
+assert cmp "$repo/skills/python-pseudocode-writer/SKILL.md" "$target/skills/python-pseudocode-writer/SKILL.md"
+assert jq -ne --rawfile installed "$target/GEMINI.md" \
+  --rawfile anon "$root/skills/anon-writer/SKILL.md" \
+  --rawfile py "$root/skills/python-pseudocode-writer/SKILL.md" '
+  ($anon | split("---\n") | .[2:] | join("---\n") | sub("^\\s+"; "") | sub("\\s+$"; "")) as $a |
+  ($py | split("---\n") | .[2:] | join("---\n") | sub("^\\s+"; "") | sub("\\s+$"; "")) as $p |
+  ($installed | contains($a)) and ($installed | contains($p)) and ($installed | contains("disable-model-invocation:") | not)'
+cp "$target/GEMINI.md" "$work/voice-companion-before"
+"$yap" install --root "$root" -g --target "$target" --harness gemini > /dev/null
+assert cmp "$work/voice-companion-before" "$target/GEMINI.md"
+# --no-voice skips instructions update while still installing the skill file.
+"$yap" install --root "$root" -g --target "$work/voice-companion-optout" --harness gemini --no-voice > /dev/null
+assert test ! -e "$work/voice-companion-optout/GEMINI.md"
+assert test -f "$work/voice-companion-optout/skills/python-pseudocode-writer/SKILL.md"
+# Empty companion guide fails closed.
+printf '%s\n' '---' 'name: python-pseudocode-writer' 'description: Companion style.' '---' '' > "$root/skills/python-pseudocode-writer/SKILL.md"
+rejects "$yap" install --root "$root" -g --target "$work/voice-companion-empty" --harness gemini
+assert test ! -e "$work/voice-companion-empty"
+
 printf 'test_yap: ok (%s assertions)\n' "$checks"

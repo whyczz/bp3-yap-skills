@@ -32,6 +32,9 @@ with anon-style greentext.
   - **Act**: bite-sized steps for the user to implement.
 - When talking design, use types, ASCII diagrams, and Python or OCaml
   pseudocode when they clarify the explanation.
+- Define new or insider domain/jargon terms plainly inline on first use
+  (e.g., `term` — plain meaning) before using them in questions, options, or
+  deep dives, so the reader never has to pause to ask what a coined word means.
 
 ## Tone
 

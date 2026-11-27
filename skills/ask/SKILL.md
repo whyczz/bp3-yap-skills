@@ -18,13 +18,16 @@ specified; build that instead.
 2. Ask in rounds of three to five questions. Order them goal, user, scope,
    success, then technology. Number every question so the user can answer
    by number.
-3. Recommend an answer for every question, with a one-line reason. The
+3. Define new or insider domain/jargon terms plainly inline on first use
+   before putting them into questions or options — the user should never have
+   to pause and ask "what is X?".
+4. Recommend an answer for every question, with a one-line reason. The
    user should be correcting you, not inventing from a blank page.
-4. Track decisions as you go. After each round, reflect back what is now
+5. Track decisions as you go. After each round, reflect back what is now
    settled and what remains open. Drop settled questions; do not re-ask.
-5. Look for the question behind the question: the fear, deadline, or
+6. Look for the question behind the question: the fear, deadline, or
    audience the request is really serving. Name it when it changes scope.
-6. Stop when goal, user, scope, and a success test that can fail today
+7. Stop when goal, user, scope, and a success test that can fail today
    are all explicit. Say so, and summarize the spec in under ten lines.
 
 ## Output

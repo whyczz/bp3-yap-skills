@@ -228,6 +228,7 @@ A quest proposing only design traces must say so plainly.
 | Rule | Why it exists |
 |---|---|
 | copy first; name both paths in round one | the original never takes an edit |
+| define new jargon inline on first use | whenever introducing a new or insider term, define it plainly inline before using it in options or questions so the owner never has to ask "what is X?" |
 | one question per round | a round with no Decide produced nothing |
 | owner is the gate | the loop ends on the owner's word |
 | decisions recorded in the owner's words | editorials belong in Orient, before the call |

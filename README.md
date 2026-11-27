@@ -2,8 +2,9 @@
 
 Human-invoked design skills for coding agents. A person invokes a skill by
 name to get one specified kind of thinking or output from the LLM.
-The human is the operator and the check. `anon-writer` is also the default
-communication voice, with its full guide installed in a managed instruction block.
+The human is the operator and the check. `anon-writer` (default communication
+voice) and `python-pseudocode-writer` (companion typed-Python design style) are
+installed together in a managed instruction block.
 
 Skills are **static, portable Markdown**. They hold no state, install no
 hooks, and ship no harness extensions. Anything that needs Board state,
@@ -14,6 +15,7 @@ tool blocking, or runtime code belongs in bp3 control or worker.
 | Skill | Job |
 |---|---|
 | `anon-writer` | Explicit house-voice replies and rewrites; default communication voice |
+| `python-pseudocode-writer` | Companion style: typed Python `@dataclass` and function pseudocode for models, architectures, state machines, and specs |
 | `iiuc` | Messy input to TL;DR and IIUC playback, then stop |
 | `ask` | Interview until a buildable request is clear |
 | `search` | Search repo, history, web, archive; report with sources |

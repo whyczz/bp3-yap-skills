@@ -48,8 +48,17 @@ settings_plan() {
 }
 voice_plan() {
   local h=$1 base=$2 output=$3 filename voice_base=$2
+  local guides=() skill_id guide_file
   voice_path=''
-  [[ $voice == true && -f $root/skills/anon-writer/SKILL.md ]] || return 0
+  [[ $voice == true ]] || return 0
+  for skill_id in anon-writer python-pseudocode-writer; do
+    guide_file="$root/skills/$skill_id/SKILL.md"
+    if [[ -f $guide_file ]]; then
+      frontmatter "$guide_file" > "$work/voice-$skill_id.json"
+      guides+=("$work/voice-$skill_id.json")
+    fi
+  done
+  [[ ${#guides[@]} -gt 0 ]] || return 0
   filename=$(field "$h" instructions_file)
   case "$filename" in AGENTS.md|CLAUDE.md|GEMINI.md) ;; *) die "missing or invalid instructions_file for $h" ;; esac
   # Codex's global skills and global instructions have different native homes.
@@ -64,10 +73,10 @@ voice_plan() {
   [[ ! -e $voice_path ]] || input=$voice_path
   # jq's raw strings preserve every byte outside our markers, including a
   # missing final newline. Fail closed on partial, duplicate or inline markers.
-  frontmatter "$root/skills/anon-writer/SKILL.md" > "$work/voice-metadata.json"
-  jq -j --rawfile original "$input" '
-    (.body | sub("^\\s+"; "") | sub("\\s+$"; "")) as $guide |
-    if ($guide | test("\\S") | not) then error("missing default voice guide") else . end |
+  jq -sj --rawfile original "$input" '
+    map(.body | sub("^\\s+"; "") | sub("\\s+$"; "")) as $bodies |
+    if ($bodies | length) == 0 or any($bodies[]; test("\\S") | not) then error("missing default voice guide") else . end |
+    ($bodies | join("\n\n---\n\n")) as $guide |
     "<!-- bp3-yap:voice:begin -->" as $begin |
     "<!-- bp3-yap:voice:end -->" as $end |
     ($begin + "\n## Yap communication voice\n\nDefault communication voice: apply the full guide below to replies unless the user requests another tone.\n\n" + $guide +
@@ -86,7 +95,7 @@ voice_plan() {
         error("malformed voice markers")
       else $parts[0] + $block + $tail[1] end
     else error("duplicate or incomplete voice markers") end
-  ' "$work/voice-metadata.json" > "$output" || die "cannot update voice instructions: $voice_path"
+  ' "${guides[@]}" > "$output" || die "cannot update voice instructions: $voice_path"
 }
 retire_one() {
   local key=$1 dest=$2 base=$3 owned=$4 recorded
