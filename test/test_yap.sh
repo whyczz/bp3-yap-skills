@@ -426,4 +426,16 @@ printf '%s\n' '---' 'name: python-pseudocode-writer' 'description: Companion sty
 rejects "$yap" install --root "$root" -g --target "$work/voice-companion-empty" --harness gemini
 assert test ! -e "$work/voice-companion-empty"
 
+# Ticket #20: code-reviewer calibrates posture via bp3 config / backpack.json lifecycle
+# and checks canonical vocabulary in context.json (chapters.terms) or legacy docs/concepts.json.
+cr="$repo/skills/code-reviewer/SKILL.md"
+assert grep -qF 'backpack.json' "$cr"
+assert grep -qF 'bp3 config' "$cr"
+assert grep -qF '`alpha`:' "$cr"
+assert grep -qF '`beta`:' "$cr"
+assert grep -qF '`prod`:' "$cr"
+assert grep -qF 'blast_radius' "$cr"
+assert grep -qF 'context.json' "$cr"
+assert grep -qF 'docs/concepts.json' "$cr"
+
 printf 'test_yap: ok (%s assertions)\n' "$checks"

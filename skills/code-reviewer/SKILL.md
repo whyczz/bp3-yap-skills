@@ -28,7 +28,22 @@ for house patterns). It changes no files and takes no state.
 1. Read the whole change: the diff, the files it touches in
    full, the tests around them, and the callers of anything
    whose contract moved. A diff read without its owners is a
-   rumor.
+   rumor. If `backpack.json` is present at repo root, run
+   `bp3 config` (or read `backpack.json` and `context.json` /
+   legacy `docs/concepts.json` directly if `bp3` is unavailable)
+   to calibrate posture by `lifecycle` (and `lifecycle_note`)
+   and load the repo's typed glossary; skip cleanly in non-bp3
+   repos.
+   - `alpha`: favor cheapest clean code — encourage bold
+     refactors, renames, and hard rewrites; skip backwards-compat,
+     deprecation-shim, and migration nits unless explicitly
+     claimed.
+   - `beta`: dogfooding — rewrites are welcome and strict
+     backwards compat is not required, but weigh `blast_radius`
+     and impact on trailing versions / active dogfooders.
+   - `prod`: live users/capital — enforce backwards
+     compatibility, safe migrations, rollback paths, and
+     `blast_radius` rigor.
 2. State the claims: what the author says this does (commit
    message, quest or exp acceptance, PR text), one per line.
    Every finding hangs off a claim or a contract.
@@ -47,8 +62,10 @@ for house patterns). It changes no files and takes no state.
    with its code is a defect finding — the next reader will
    trust the wrong one. Narration and restatement comments are
    noise findings. Names follow the naming discipline
-   (the repo's vocabulary; `/naming` where it exists): a new
-   synonym for an existing concept is a finding.
+   (the repo's vocabulary; `context.json` `chapters.terms` or
+   legacy `docs/concepts.json` when present; `/naming` where it
+   exists): an avoided alias or new synonym for an existing
+   canonical concept is a finding.
 6. Tests: can each new or changed test actually fail? Does it
    cover the error and boundary paths the claims imply, or
    only the happy path? A weakened or skipped test is a
@@ -62,6 +79,7 @@ for house patterns). It changes no files and takes no state.
 
 ```text
 Verdict: <ship | fix_first>
+Lifecycle: <alpha | beta | prod> (<lifecycle_note>)   # include when backpack.json is present
 
 Findings (severity order):
 1. [critical|major|minor] <defect> — <file:line>
