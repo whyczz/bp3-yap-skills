@@ -438,4 +438,16 @@ assert grep -qF 'blast_radius' "$cr"
 assert grep -qF 'context.json' "$cr"
 assert grep -qF 'docs/concepts.json' "$cr"
 
+# Ticket #26: code-writer reads context.json#chapters.craft first, defaults to
+# railway Result/Option + pure FP + explicit exceptions when absent, and retires
+# stale raise(Verdict) and mutable exp_state OCaml snippets.
+cw="$repo/skills/code-writer/SKILL.md"
+assert grep -qF 'context.json#chapters.craft' "$cw"
+assert grep -qF 'Syntax.Result_syntax' "$cw"
+assert grep -qF 'Json_decode' "$cw"
+assert grep -qF 'explicit exception matching' "$cw"
+assert grep -qF 'Fun.protect' "$cw"
+assert bash -c "! grep -qF 'raise (Verdict' \"\$1\"" _ "$cw"
+assert bash -c "! grep -qF 'type exp_state' \"\$1\"" _ "$cw"
+
 printf 'test_yap: ok (%s assertions)\n' "$checks"

@@ -30,9 +30,16 @@ no daemons, no hooks.
 
 1. Read before writing. Open the code that owns the behavior,
    its tests, and its callers. Search results locate
-   candidates; only read bodies are evidence. If the repo has
-   language references (below), read the one for the language
-   you are about to write.
+   candidates; only read bodies are evidence. If `context.json`
+   is present at repo root, read `context.json#chapters.craft`
+   first (and `chapters.terms` for canonical vocabulary) and
+   honor every craft rule before writing code. When
+   `context.json#chapters.craft` is absent, default to railway
+   `Result`/`Option` error pipelines (rendering errors once at
+   the CLI/API edge), pure functional pipelines over imperative
+   mutable-ref loops, and explicit exception matching (no blind
+   catch-alls). If the repo has language references (below),
+   read the one for the language you are about to write.
 2. Name first. Every new identifier, file, module, verb, or
    state gets its name from the repo's existing vocabulary —
    one concept, one spelling, across code, tests, and docs.
@@ -44,10 +51,13 @@ no daemons, no hooks.
    parallel spelling of an existing thing, and do not leave a
    synonym behind after a rename: update every reference in
    the same change.
-4. Write in the house patterns of the language (references
-   below). Match the surrounding code's shape: error handling,
-   data shapes, layout, comment density. Comments state
-   constraints, never narrate the change.
+4. Write in the repo's craft rules (`context.json#chapters.craft`
+   when present) and the house patterns of the language
+   (references below; defaulting to railway `Result`/`Option`
+   pipelines, pure functional transforms, and explicit exception
+   matching when no craft chapter exists). Match the surrounding
+   code's shape: error handling, data shapes, layout, comment
+   density. Comments state constraints, never narrate the change.
 5. CLIs ship their own docs: every command, subcommand, and
    door carries a docstring (one line: what it does, its
    required flags, one example) written beside its dispatch,
@@ -76,20 +86,22 @@ skill; generally: reuse the repo's word even imperfectly,
 coin the shortest concrete word otherwise, and sync every
 spelling (code, tests, docs) in the same change.
 
-### OCaml (distilled from bp3's src/quest, 2026-11-12)
+### OCaml (distilled from bp3's src/quest, updated 2026-12-03)
 
 Patterns below are distilled from working code, not taste.
-Where a repo differs, the repo wins.
+Where `context.json#chapters.craft` or a repo differs, the repo wins.
 
 ## Layout
 
 ```text
-dune-project            one, at the root: the project (name bp3)
-src/<thing>/dune        per-directory rules: (executable (name main) (libraries yojson unix str))
-src/<thing>/main.ml     entry: argv, dispatch, the judge
-src/<thing>/gitx.ml     plumbing: shell/git, no domain knowledge
-src/<thing>/store.ml    truth: state types, folds, plans
-src/<thing>/render.ml   presentation: verdicts, tree views
+dune-project               one, at the root: the project (name bp3)
+src/<thing>/dune           per-directory rules: (executable (name main) (libraries yojson unix str))
+src/<thing>/syntax.ml      stdlib let*/let+/and+ operators for Result and Option
+src/<thing>/json_decode.ml pure Applicative error-accumulating JSON decoder
+src/<thing>/gitx.ml        plumbing: shell/git, shared cli_err + unwrap_cli_result
+src/<thing>/store.ml       truth: state types, folds, plans
+src/<thing>/render.ml      presentation: verdicts, tree views
+src/<thing>/main.ml        entry: argv, dispatch, single CLI error edge
 ```
 
 File names are lowercase; module names capitalize
@@ -100,34 +112,48 @@ that needs them.
 
 ## Idioms that carry the design
 
-Exceptions as verdicts. One exception carries failure to a
-single handler that renders it:
+Railway `Result` pipelines, unwrapped once at the CLI edge. Multi-step
+I/O workflows return `('a, cli_err) result` using `Syntax.Result_syntax`
+(`let*`/`let+`) and convert to a CLI verdict once at top-level dispatch
+rather than throwing mid-workflow exceptions:
 
 ```ocaml
-exception Verdict of (int * Yojson.Safe.t)
-let err code facts guidance exit_code =
-  raise (Verdict (exit_code, `Assoc [
-    ("ok", `Bool false);
-    ("error", `Assoc [("code", json_str code);
-                      ("facts", facts);
-                      ("guidance", json_str guidance)])]))
+open Syntax.Result_syntax
+
+let run_workflow req =
+  let* plan = validate req in
+  let+ res = apply_cas plan in
+  res
+
+let run args = unwrap_cli_result (run_result args)
 ```
 
-Records with a few mutable fields for folded state; fold a
-log left-to-right, every line one fact:
+Immutable records folded left-to-right over pure pipelines — every
+ledger line is one fact, no mutable accumulator fields:
 
 ```ocaml
-type exp_state = { mutable st : string; mutable cycle : int;
-                   mutable bound : string option }
+type node_state = { st : string; cycle : int; bound : string option }
+
 let step s line = match get_str line "edge" "" with
-  | "submit" -> s.st <- "submitted"; s.bound <- get_opt line "commit"
-  | _ -> ()
+  | "handoff" -> { s with st = "handed_off"; bound = get_opt line "commit" }
+  | _ -> s
+
+let fold lines = List.fold_left step init_state lines
 ```
 
-Yojson without ppx: build with `` `Assoc ``/`` `List ``/
-`` `String ``, read with `List.assoc_opt` and small typed
-getters that supply defaults — never let a missing key
-become an exception.
+Yojson without ppx: build with `` `Assoc ``/`` `List ``/`` `String ``,
+and decode structured JSON specs with shared Applicative `Json_decode`
+combinators (`let+`/`and+`) that accumulate all field validation errors
+in one pass (avoid mutable `errs := []` ref accumulators).
+
+Explicit exception matching: catch only the exact exception constructors
+expected from filesystem, Unix, or JSON calls — never blind `with _ ->`
+handlers that swallow unrelated bugs or interrupts, and wrap channels
+with `Fun.protect`:
+
+```ocaml
+try Unix.unlink tmp with Unix.Unix_error (Unix.ENOENT, _, _) -> ()
+```
 
 Git plumbing without touching the worktree (temp index):
 
