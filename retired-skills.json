@@ -2,5 +2,9 @@
   "commit-fmt": {
     "replacement": "commit",
     "reason": "Renamed to commit; the output format remains part of the skill."
+  },
+  "red-ink": {
+    "replacement": null,
+    "reason": "Moved to bp3 core skills (bp3/skills/red-ink/SKILL.md), where it integrates with bp3 q check, quest/map books, and bp3 red-ink."
   }
 }

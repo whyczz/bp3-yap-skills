@@ -32,7 +32,6 @@ tool blocking, or runtime code belongs in bp3 control or worker.
 | `verify` | Fresh checks and exact outputs before "done" |
 | `commit` | Commit message: TL;DR, For humans, For LLMs |
 | `add-skill` | Gatekeeper for adding the next skill |
-| `red-ink` | Present an existing design in rounds until the owner is happy; copy-first edits |
 | `auto-red-ink` | Headless red-ink against expert lenses; returns design plus unsettled questions |
 | `diff` | Owner-edited review loop on a `.2b-reviewed.md` copy: resave, classify, answer in place |
 | `red-ink-diff` | The `/diff` loop with red-ink's slice walk, closing red chair, and exit pack |
