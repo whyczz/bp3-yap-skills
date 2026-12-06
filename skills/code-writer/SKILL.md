@@ -28,18 +28,20 @@ no daemons, no hooks.
 
 ## Procedure
 
-1. Read before writing. Open the code that owns the behavior,
-   its tests, and its callers. Search results locate
-   candidates; only read bodies are evidence. If `context.json`
-   is present at repo root, read `context.json#chapters.craft`
-   first (and `chapters.terms` for canonical vocabulary) and
-   honor every craft rule before writing code. When
-   `context.json#chapters.craft` is absent, default to railway
-   `Result`/`Option` error pipelines (rendering errors once at
-   the CLI/API edge), pure functional pipelines over imperative
-   mutable-ref loops, and explicit exception matching (no blind
-   catch-alls). If the repo has language references (below),
-   read the one for the language you are about to write.
+1. Read before writing. Front-load all owned source files,
+   tests, and callers for the slice in one parallel `read_file`
+   batch instead of trickle-reading one file per turn. Search
+   results locate candidates; only read bodies are evidence. If
+   `context.json` is present at repo root, read
+   `context.json#chapters.craft` first (and `chapters.terms` for
+   canonical vocabulary) and honor every craft rule before
+   writing code. When `context.json#chapters.craft` is absent,
+   default to railway `Result`/`Option` error pipelines
+   (rendering errors once at the CLI/API edge), pure functional
+   pipelines over imperative mutable-ref loops, and
+   explicit exception matching (no blind catch-alls). If the
+   repo has language references (below), read the one for the
+   language you are about to write.
 2. Name first. Every new identifier, file, module, verb, or
    state gets its name from the repo's existing vocabulary —
    one concept, one spelling, across code, tests, and docs.
@@ -58,6 +60,16 @@ no daemons, no hooks.
    matching when no craft chapter exists). Match the surrounding
    code's shape: error handling, data shapes, layout, comment
    density. Comments state constraints, never narrate the change.
+   Keep turn and context churn low while editing:
+   - Edit a complete, coherent slice (implementation and its
+     tests) before running the build/test loop — do not run
+     mid-edit builds after every partial tweak.
+   - Use full-file rewrite (`write_file(Overwrite=true)` or
+     your harness's file-write tool) when rewriting >40% of a
+     file instead of chaining large patch diffs.
+   - Use a small `python3`/`sed` codemod script (verified
+     immediately with `git diff`) for mechanical multi-file
+     renames instead of dozens of individual `edit_file` calls.
 5. CLIs ship their own docs: every command, subcommand, and
    door carries a docstring (one line: what it does, its
    required flags, one example) written beside its dispatch,

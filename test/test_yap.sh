@@ -450,4 +450,13 @@ assert grep -qF 'Fun.protect' "$cw"
 assert bash -c "! grep -qF 'raise (Verdict' \"\$1\"" _ "$cw"
 assert bash -c "! grep -qF 'type exp_state' \"\$1\"" _ "$cw"
 
+# Ticket #29: code-writer batches parallel reads, edits complete slices before
+# building, uses write_file(Overwrite=true) on >40% rewrites, and uses small
+# python3/sed codemods for mechanical multi-file renames.
+assert grep -qF 'parallel `read_file`' "$cw"
+assert grep -qF 'complete, coherent slice' "$cw"
+assert grep -qF 'write_file(Overwrite=true)' "$cw"
+assert grep -qF '>40%' "$cw"
+assert grep -qF 'python3`/`sed' "$cw"
+
 printf 'test_yap: ok (%s assertions)\n' "$checks"
