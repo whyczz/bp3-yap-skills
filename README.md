@@ -36,6 +36,7 @@ tool blocking, or runtime code belongs in bp3 control or worker.
 | `diff` | Owner-edited review loop on a `.2b-reviewed.md` copy: resave, classify, answer in place |
 | `red-ink-diff` | The `/diff` loop with red-ink's slice walk, closing red chair, and exit pack |
 | `expert-cli` | CLI design lens: output, inputs, internals, with CLI rules |
+| `expert-ui` | UI design lens: Slice 1 wireframes, mobile-first output, keyboard-safe inputs, internals |
 
 A new skill enters through the `add-skill` gates; scaffolding alone is not approval.
 
