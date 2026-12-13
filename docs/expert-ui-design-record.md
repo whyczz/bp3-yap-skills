@@ -44,6 +44,7 @@ Near-misses (-):
 - `red-chair` / `red-chair-design`: general adversarial review.
   Not absorbed: lacks UI-specific reflow, wireframe, Vim rail, and
   teardown checks.
+- `bp2`/`bp1` catalogs and internet: unchecked this run.
 
 ## Gate 3 — Log mining
 

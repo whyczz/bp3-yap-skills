@@ -135,7 +135,7 @@ unanswered. An unanswered attack is an open question, not a footnote.
   document and retro-writing the record is the failure this prevents.
 - Explicit over implicit at every boundary: declare required data
   dependencies, configs/profiles, state/error variants, and side
-  effects openly at module and API seams instead of silent defaults,
-  magic conventions, or hidden fetches. Confine fallback adapters
-  strictly to explicit migration or fixture compatibility seams (and
-  standard CLI help/usage defaults).
+  effects openly at module and API seams instead of relying on
+  silent defaults, magic conventions, or hidden fetches. Confine
+  fallback adapters strictly to explicit migration or fixture
+  compatibility seams (and standard CLI help/usage defaults).
