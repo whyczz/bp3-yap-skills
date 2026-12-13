@@ -1,6 +1,6 @@
 ---
 name: auto-red-ink
-description: "Headless flavor of red-ink for when the owner is absent: walk an existing design output-first, then inputs, then internals (data, state, functions, names, concepts), shadow-boxing each round's Decide step against expert lenses; produce the edited design copy, a decision record of what was settled and how, and the questions that could not be settled without the owner. Use when a human asks for a design to be worked out without them present. Not for interactive review (red-ink), one-shot attack (red-chair), or authoring from a blank problem (design)."
+description: "Headless flavor of red-ink for when the owner is absent: walk an existing design shape-first (Slice 1 separation of concerns and generic primitives), then output, inputs, and internals (data, state, functions, names, concepts), shadow-boxing each round's Decide step against expert lenses; produce the edited design copy, a decision record of what was settled and how, and the questions that could not be settled without the owner. Use when a human asks for a design to be worked out without them present. Not for interactive review (red-ink), one-shot attack (red-chair), or authoring from a blank problem (design)."
 ---
 
 # Auto red ink
@@ -25,9 +25,15 @@ shadow decision is always weaker than a real one. Use
 1. Copy the design first; the original is never edited.
    Name both paths in the output.
 2. Match the domain's expert lens from the index below and
-   load it. With no matching expert, use the generic
-   red-ink slices (output, inputs, data, state, fn, names,
-   concepts) and say the walk was lens-less.
+   load it. Start every walk at Slice 1 (`shape`) before
+   expanding downstream sections: check whether read-only
+   availability/ops telemetry is complected with business or
+   domain mutations (flag to split planes if so) and whether
+   proposed core primitives should stay domain-agnostic for
+   sibling surfaces. With no matching expert, use the generic
+   red-ink slices (`shape`, `output`, `inputs`, `data`,
+   `state`, `fn`, `names`, `concepts`) and say the walk was
+   lens-less.
 3. Walk the slices in order, one round each, in OODA form:
    - Observe: teach the slice from the artifact.
    - Orient: what matters here, per the lens's rules.
@@ -76,6 +82,7 @@ shadow decision is always weaker than a real one. Use
 ## Expert index
 
 - CLI designs: `expert-cli`.
+- UI designs: `expert-ui`.
 
-New experts enter through the add-skill gates and are added
-to this index and to `red-ink`'s as one named edit.
+New experts enter through the `add-skill` gates and are added
+to this index (and synced with `red-ink` in `bp3` when paired).

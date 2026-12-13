@@ -35,13 +35,8 @@ no daemons, no hooks.
    `context.json` is present at repo root, read
    `context.json#chapters.craft` first (and `chapters.terms` for
    canonical vocabulary) and honor every craft rule before
-   writing code. When `context.json#chapters.craft` is absent,
-   default to railway `Result`/`Option` error pipelines
-   (rendering errors once at the CLI/API edge), pure functional
-   pipelines over imperative mutable-ref loops, and
-   explicit exception matching (no blind catch-alls). If the
-   repo has language references (below), read the one for the
-   language you are about to write.
+   writing code. If the repo has language references (below),
+   read the one for the language you are about to write.
 2. Name first. Every new identifier, file, module, verb, or
    state gets its name from the repo's existing vocabulary —
    one concept, one spelling, across code, tests, and docs.
@@ -56,10 +51,16 @@ no daemons, no hooks.
 4. Write in the repo's craft rules (`context.json#chapters.craft`
    when present) and the house patterns of the language
    (references below; defaulting to railway `Result`/`Option`
-   pipelines, pure functional transforms, and explicit exception
-   matching when no craft chapter exists). Match the surrounding
-   code's shape: error handling, data shapes, layout, comment
-   density. Comments state constraints, never narrate the change.
+   pipelines, pure functional transforms, and
+   explicit exception matching when no craft chapter exists).
+   Prefer explicit over implicit at module and API seams: pass
+   required data dependencies, configs/profiles, state/error
+   variants, and side effects openly rather than relying on silent
+   defaults or hidden fetches, confining fallback adapters strictly
+   to explicit migration/fixture compatibility seams (and standard
+   CLI help/usage defaults). Match the surrounding code's shape:
+   error handling, data shapes, layout, comment density. Comments
+   state constraints, never narrate the change.
    Keep turn and context churn low while editing:
    - Edit a complete, coherent slice (implementation and its
      tests) before running the build/test loop — do not run

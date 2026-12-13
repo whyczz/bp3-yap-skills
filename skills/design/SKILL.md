@@ -133,3 +133,9 @@ unanswered. An unanswered attack is an open question, not a footnote.
   attacks run before designing; solution attacks run on the draft;
   milestone attacks run last. Skipping straight to a finished-looking
   document and retro-writing the record is the failure this prevents.
+- Explicit over implicit at every boundary: declare required data
+  dependencies, configs/profiles, state/error variants, and side
+  effects openly at module and API seams instead of silent defaults,
+  magic conventions, or hidden fetches. Confine fallback adapters
+  strictly to explicit migration or fixture compatibility seams (and
+  standard CLI help/usage defaults).
