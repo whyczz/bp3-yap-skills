@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "quest": "2026-12-12-ui-lens-and-explicit-craft-skills",
+  "date": "2026-12-13",
+  "human_feedback": "Added portable skills/expert-ui/SKILL.md (88 lines, Shape -> Output -> Inputs -> Internals -> Walk order + 6-line overridable rich-web-ui default footer), docs/expert-ui-design-record.md (add-skill Gates 1-6 + 8/8 trigger tests), README.md roster entry, Slice 1 Shape separation-of-concerns + expert-ui index in skills/auto-red-ink/SKILL.md, and explicit-over-implicit boundary craft rules once in skills/design/SKILL.md and once in skills/code-writer/SKILL.md (pruning Step 1 duplicate fallback). Both nodes shipped cycle 1 attempt 1 with 0 findings across 4/4 verbatim cold grader briefs (make check: shellcheck, 23 skills, 478 assertions across all 5 harnesses).",
+  "warden_summary": {
+    "sessions_scanned": 5,
+    "human_turns_count": 1,
+    "planned_gates": [],
+    "scratchpad_gotchas": [],
+    "counts": {
+      "by_layer": { "git": 0, "session": 0 },
+      "by_rule": {},
+      "total": 0
+    },
+    "grade_rule_ids": {},
+    "findings": []
+  },
+  "human_involvement": {
+    "induct_turns": 0,
+    "notes": "1 init turn ('go') after /compact; zero mid-quest human turns, zero retries, zero blocks, zero grader findings."
+  },
+  "proposals": [
+    {
+      "id": "p1-polish-expert-ui-gate2-and-design-phrasing",
+      "rank": 1,
+      "title": "Mark external catalogs unchecked in docs/expert-ui-design-record.md Gate 2 and align parallel 'relying on' phrasing in skills/design/SKILL.md",
+      "evidence": "ui-lens.1 c1 craft FOLLOW-UPS (docs/expert-ui-design-record.md:29-46) + craft.1 c1 craft FOLLOW-UPS (skills/design/SKILL.md:136-139)",
+      "target_files": ["docs/expert-ui-design-record.md", "skills/design/SKILL.md"],
+      "disposition": "applied 96e6a6a"
+    }
+  ]
+}
