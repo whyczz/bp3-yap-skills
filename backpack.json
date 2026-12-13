@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "repo": "bp3-yap-skills",
+  "lifecycle": "beta",
+  "lifecycle_note": "Portable skills installed globally across harnesses; keep skill contracts and yap CLI stable.",
+  "execution": { "gate": "make check" },
+  "release": { "target": "master" }
+}
