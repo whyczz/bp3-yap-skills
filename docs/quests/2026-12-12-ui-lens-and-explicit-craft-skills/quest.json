@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "quest": "2026-12-12-ui-lens-and-explicit-craft-skills",
+  "status": "proposed",
+  "date": "2026-12-12",
+  "title": "Portable expert-ui Lens, Auto-Red-Ink Separation Check, and Explicit-Over-Implicit Craft",
+  "tldr": "Add portable expert-ui design lens mirroring expert-cli, add Slice 1 Shape separation-of-concerns check + expert-ui index to auto-red-ink, and codify explicit-over-implicit in design and code-writer.",
+  "bump": "minor",
+  "lifecycle": "beta",
+  "depends_on": ["bp3:2026-12-12-ui-wireframes-and-mobile-first"],
+  "closes_tickets": [86, 87, 42],
+  "blast_radius": {
+    "surfaces": [
+      "skills/expert-ui/SKILL.md (new portable UI design lens rendered across pi, claude, codex, muse, gemini)",
+      "skills/auto-red-ink/SKILL.md (Slice 1 Shape separation-of-concerns check + expert-ui index entry)",
+      "skills/design/SKILL.md & skills/code-writer/SKILL.md (explicit-over-implicit boundary rule)",
+      "README.md (skill roster table required by ./scripts/yap check)"
+    ],
+    "backwards_compat": "Purely additive skill (expert-ui) and additive review/craft rules inside existing portable Markdown skills; zero CLI flag changes to ./scripts/yap, zero changes to harnesses.json or installer contract, and existing skill invocations remain unchanged.",
+    "rollback": "Revert the quest merge commit on master; if expert-ui was already installed globally, add \"expert-ui\" to retired-skills.json before re-running ./scripts/yap install --harness pi,claude,codex,muse,gemini -g (or remove installed expert-ui files/prompts manually) so global copies are pruned cleanly."
+  },
+  "chapters": {
+    "shape": {
+      "problem": "bp3-yap-skills ships expert-cli for CLI walks but has no portable UI lens for mobile-first responsive layouts, Slice 1 ASCII UI wireframes, keyboard-safe Vim rails, or rich-web-ui defaults; auto-red-ink starts at Output without a Slice 1 Shape check separating read-only Ops telemetry from domain mutations (causing 100% baseline rewrites); and design + code-writer lack an explicit-over-implicit boundary craft rule.",
+      "goal": "Author a concise portable skills/expert-ui/SKILL.md (<=130 lines, Shape -> Output -> Inputs -> Internals -> Walk order + compact overridable rich-web-ui stack reference, passing add-skill trigger gates recorded in docs/expert-ui-design-record.md), align auto-red-ink (frontmatter + Procedure) with Slice 1 Shape separation-of-concerns + generic-primitive checks and expert-ui dispatch, codify explicit-over-implicit once in design and once in code-writer (pruning Step 1 duplicate craft fallback), update README.md, and verify all 5 harnesses via make check.",
+      "demo": [
+        "$ ./scripts/yap check  -> yap check: ok (23 skills) including expert-ui in README.md",
+        "$ make check  -> shellcheck + ./scripts/yap check + ./test/test_yap.sh (all 5 harnesses rendered & packaged cleanly)",
+        "$ grep -n 'expert-ui' skills/auto-red-ink/SKILL.md README.md  -> wired into auto-red-ink Expert index and README roster",
+        "$ head -n 5 skills/auto-red-ink/SKILL.md  -> description leads with shape before output"
+      ],
+      "success_picture": [
+        "skills/expert-ui/SKILL.md exists as a single-file portable skill (<=130 lines) with Shape (Slice 1 ASCII UI wireframe across mobile <768px and desktop >=1280px as single layout truth), Output (mobile-first breakpoints <768px / 768..1279px / >=1280px, 320px/390px zero viewport overflow without root overflow-x: hidden clipping, >=24px/44px touch targets), Inputs (keyboard-safe Vim Normal-mode rails yielding in editable controls/IME/modifiers + Esc + ?), Internals (server-authoritative rev, symmetric mount/unmount teardown avoiding display: none canvas leaks), and a compact overridable rich-web-ui default reference.",
+        "docs/expert-ui-design-record.md records the add-skill gates (prior-art overlap vs expert-cli/design/code-writer, 3 positive examples, 3 near-misses, 2 hostile trigger cases).",
+        "skills/auto-red-ink/SKILL.md updates frontmatter description and Procedure step 2 to start at Slice 1 Shape with general ops-telemetry vs domain-mutation separation and generic-primitive checks, adds expert-ui to its Expert index, and fixes the stale same-repo red-ink note.",
+        "skills/design/SKILL.md and skills/code-writer/SKILL.md codify portable explicit-over-implicit boundary rules once per skill (pruning Step 1's duplicate craft fallback in code-writer), README.md lists expert-ui, and make check passes across all 5 harnesses.",
+        "depends_on bp3:2026-12-12-ui-wireframes-and-mobile-first guarantees bp3-side red-ink/quest/context.json halves of #86 and #87 land before Quest 3 auto-closes [86, 87, 42]."
+      ],
+      "preflight_research": {
+        "mode": "full",
+        "summary": "Audited skills/expert-cli/SKILL.md, skills/auto-red-ink/SKILL.md, skills/design/SKILL.md, skills/code-writer/SKILL.md, skills/add-skill/SKILL.md, docs/red-ink-design-record.md, scripts/common.sh, Makefile, README.md, retired-skills.json, and test/test_yap.sh alongside W3C WCAG 2.2 Reflow/Target-Size/Character-Key-Shortcuts, NN/g low-fidelity prototyping, AWS static stability, and Alexis King Parse Don't Validate.",
+        "files_read": [
+          "skills/expert-cli/SKILL.md",
+          "skills/auto-red-ink/SKILL.md",
+          "skills/design/SKILL.md",
+          "skills/code-writer/SKILL.md",
+          "skills/add-skill/SKILL.md",
+          "docs/red-ink-design-record.md",
+          "README.md",
+          "Makefile",
+          "harnesses.json",
+          "retired-skills.json",
+          "scripts/common.sh",
+          "test/test_yap.sh"
+        ],
+        "sota_refs": [
+          {
+            "source": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+            "takeaway": "WCAG 2.2 Reflow (1.4.10) mandates single-column reflow with zero viewport-level horizontal scroll down to 320px CSS width, scoping horizontal scroll strictly to dense tables/charts."
+          },
+          {
+            "source": "https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html",
+            "takeaway": "WCAG 2.1.4 forbids unguarded single-key shortcuts; Vim Normal-mode bindings must auto-yield inside editable controls, IME composition, and modifier chords."
+          },
+          {
+            "source": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+            "takeaway": "WCAG 2.2 Target Size Minimum (2.5.8) requires >=24x24px (44px recommended for touch) interactive controls so mobile views never collapse into untappable slivers."
+          },
+          {
+            "source": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+            "takeaway": "Separating read-only availability/telemetry planes from mutating control planes keeps operational monitoring decoupled from domain mutations."
+          },
+          {
+            "source": "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/",
+            "takeaway": "Encode boundary requirements in explicit domain types/records rather than implicit conventions or silent fallbacks."
+          }
+        ],
+        "constraints_challenged": [
+          "Kept expert-ui portable and <=130 lines with Shape -> Output -> Inputs -> Internals stack-agnostic, isolating rich-web-ui (Svelte 5 + OCaml embedded static assets, dockview-core, lightweight-charts, SSE, CSRF/CSP) into one compact 6-line overridable footer deferring to context.json.",
+          "Made Slice 1 Shape ASCII UI wireframe the single layout truth in expert-ui and dropped all throwaway HTML/SVG scratch hedging (zero sibling files inside skills/expert-ui/ per scripts/common.sh:61-70).",
+          "Generalized Ticket #42's Slice 1 separation check beyond trading/UI-specific nouns and synchronized auto-red-ink frontmatter description + Procedure step 2 to start at Shape.",
+          "Dropped brittle ticket-pinned Markdown prose grep edits in test/test_yap.sh in favor of make check's existing yap check + dynamic 5-harness render/plugin tests, making ui-lens.1 and craft.1 completely disjoint.",
+          "Linked depends_on: [\"bp3:2026-12-12-ui-wireframes-and-mobile-first\"] so bp3-side red-ink/quest/context.json halves of #86 and #87 land before Quest 3 auto-closes [86, 87, 42]."
+        ]
+      }
+    },
+    "scope": {
+      "in": [
+        "New portable skills/expert-ui/SKILL.md (<=130 lines, Shape -> Output -> Inputs -> Internals -> Walk order + compact overridable rich-web-ui default reference)",
+        "docs/expert-ui-design-record.md recording add-skill gates (prior-art overlap, 3 positive, 3 near-miss, 2 hostile trigger tests)",
+        "Update README.md skill roster table with expert-ui",
+        "Update skills/auto-red-ink/SKILL.md (YAML description + Procedure step 2 starting at Slice 1 Shape with general ops-vs-domain separation and generic-primitive checks, expert-ui in Expert index, updated cross-repo note)",
+        "Update skills/design/SKILL.md (once in Rules) and skills/code-writer/SKILL.md (once in Step 4, pruning duplicate fallback clause in Step 1) with portable explicit-over-implicit boundary rules",
+        "Verify all 5 harnesses via existing make check (shellcheck + ./scripts/yap check + ./test/test_yap.sh)"
+      ],
+      "out": [
+        "Editing bp3/skills/red-ink/SKILL.md, bp3/skills/quest/SKILL.md, or bp3/context.json (owned by bp3:2026-12-12-ui-wireframes-and-mobile-first)",
+        "Touching bp3/skills/induct-quest/SKILL.md (Ticket #39 moved to bp3:2026-12-12-db-schema-guard-and-warden-hygiene)",
+        "Updating sibling skills/red-ink-diff/SKILL.md (deferred; separate review loop over .2b-reviewed.md files)",
+        "Adding brittle Markdown prose grep assertions to test/test_yap.sh, adding sibling files inside skills/expert-ui/, or committing generated/"
+      ]
+    },
+    "contract": {
+      "inputs": [
+        "./scripts/yap check",
+        "make check (shellcheck + ./scripts/yap check + ./test/test_yap.sh across pi, claude, codex, muse, gemini)"
+      ],
+      "outputs": [
+        "skills/expert-ui/SKILL.md passing yap check (valid YAML frontmatter matching dir name, <=130 lines, zero TODO/{{/{%, single file in dir) + docs/expert-ui-design-record.md",
+        "Updated README.md roster table matching all 23 skills",
+        "Updated skills/auto-red-ink/SKILL.md, skills/design/SKILL.md, and skills/code-writer/SKILL.md passing make check across all 5 harnesses"
+      ],
+      "error_codes": [
+        "Non-zero exit from ./scripts/yap check if frontmatter, README roster row, line cap, or single-file skill rule is violated",
+        "Non-zero exit from ./test/test_yap.sh if multi-harness rendering/packaging fails"
+      ]
+    },
+    "design": {
+      "summary": "Keep bp3-yap-skills 100% static, portable Markdown with zero workflow coupling: author skills/expert-ui/SKILL.md with explicit Shape (Slice 1 ASCII UI wireframe across mobile <768px and desktop >=1280px as single layout truth), Output (mobile-first breakpoints <768px / 768..1279px / >=1280px, 320px/390px zero viewport overflow without root overflow-x: hidden clipping, scoped table/chart overflow-x: auto, >=24px/44px touch targets), Inputs (keyboard-safe Vim Normal-mode rails yielding in editable controls/IME/modifiers + Esc + ?), Internals (server-authoritative rev, symmetric mount/unmount teardown avoiding display: none canvas leaks), and a compact 6-line overridable rich-web-ui stack reference; record add-skill trigger gates in docs/expert-ui-design-record.md; align auto-red-ink (frontmatter + Procedure) with Slice 1 Shape separation-of-concerns + expert-ui index; and place portable explicit-over-implicit once in design and once in code-writer.",
+      "data_models": [
+        "Each skill is a single Markdown file skills/<id>/SKILL.md with YAML frontmatter { name: <id>, description: <one-line trigger & non-trigger> }",
+        "README.md roster table lists one row per skills/<id> directory (checked deterministically by scripts/common.sh:check_sources)",
+        "docs/expert-ui-design-record.md records the add-skill prior-art and adversarial trigger table"
+      ],
+      "state_machine": [
+        "auto-red-ink and expert-ui slice walk order: shape (Slice 1: wireframe / separation of concerns + generic primitive reuse) -> output -> inputs -> data -> state -> fn -> names -> concepts -> adopt copy."
+      ],
+      "functions": [
+        "scripts/common.sh:check_sources validates all 23 skills/* dirs against YAML frontmatter, <=500 lines, forbidden template tokens, and README.md roster",
+        "scripts/yap render --all & scripts/yap plugin --harness pi,claude,codex,muse,gemini verify portable multi-harness packaging via test/test_yap.sh"
+      ],
+      "layout": [
+        "skills/expert-ui/SKILL.md         (new portable UI design lens, <=130 lines, Shape -> Output -> Inputs -> Internals -> Walk order + compact overridable rich-web-ui reference)",
+        "docs/expert-ui-design-record.md   (add-skill prior-art overlap + 3 positive / 3 near-miss / 2 hostile trigger gate record)",
+        "README.md                         (add expert-ui row to skill roster table)",
+        "skills/auto-red-ink/SKILL.md      (sync YAML description & Procedure step 2 to Slice 1 Shape + general separation-of-concerns & generic-primitive checks, add expert-ui to Expert index, fix stale cross-repo note)",
+        "skills/design/SKILL.md            (add portable explicit-over-implicit boundary rule once in Rules)",
+        "skills/code-writer/SKILL.md       (add portable explicit-over-implicit boundary rule once in Step 4 and prune duplicate fallback-craft clause in Step 1)"
+      ],
+      "names": [
+        "expert-ui — portable UI design lens skill mirroring expert-cli with explicit Slice 1 Shape",
+        "explicit-over-implicit — portable boundary rule requiring declared data dependencies, configs/profiles, state/error variants, and side effects instead of silent defaults or hidden fetches"
+      ],
+      "concepts": [
+        "Slice 1 separation-of-concerns check: flagging when read-only/availability/ops telemetry is complected with business/domain mutations or irreversible controls in auto-red-ink before expanding downstream specs.",
+        "Explicit-over-implicit boundary rule: declaring required dependencies, profiles, state/error variants, and side effects openly at module/API seams while confining fallbacks strictly to explicit migration/fixture compatibility adapters."
+      ],
+      "pseudocode": [
+        "def auto_red_ink_slice_1_shape(artifact) -> list[Unsettled | Split]:",
+        "    flags = []",
+        "    if mixes_readonly_ops_telemetry_and_domain_mutations(artifact):",
+        "        flags.append(Unsettled('Split ops telemetry from domain mutations before expanding Output/Inputs/Internals'))",
+        "    if proposed_primitives_could_be_domain_agnostic(artifact):",
+        "        flags.append(Unsettled('Keep core primitives domain-agnostic for sibling surfaces'))",
+        "    return flags"
+      ],
+      "diagrams": [
+        {
+          "title": "bp3-yap-skills Lens & Craft Architecture",
+          "format": "ascii",
+          "lines": [
+            "skills/expert-cli/SKILL.md  <-- CLI designs --+",
+            "                                              +--> skills/auto-red-ink/SKILL.md",
+            "skills/expert-ui/SKILL.md   <-- UI designs  --+      (Slice 1 Shape: ops vs domain split)",
+            "   (Shape: ASCII wireframe;                   |",
+            "    Output: <768/768..1279/>=1280, 320/390px; +--> [synced in bp3:2026-12-12-ui-wireframes-and-mobile-first]",
+            "    Inputs: Vim rails; Internals: teardown;",
+            "    compact overridable rich-web-ui footer)",
+            "",
+            "explicit-over-implicit (once per skill) --> skills/design/SKILL.md (Rules) + skills/code-writer/SKILL.md (Step 4)",
+            "",
+            "make check -> shellcheck + ./scripts/yap check (23 skills) + test_yap.sh (5 harnesses)"
+          ]
+        }
+      ],
+      "alternatives_considered": [
+        {
+          "option": "Bundle a full Svelte 5 / Dockview tutorial or throwaway HTML mockup template inside skills/expert-ui/",
+          "why_rejected": "Violates scripts/common.sh single-file skill directory rule, creates spec drift against ASCII wireframes, and risks 10KB skill bloat."
+        },
+        {
+          "option": "Add brittle ticket-pinned Markdown prose grep assertions to test/test_yap.sh",
+          "why_rejected": "Existing make check already runs yap check (frontmatter, line cap, README roster) and dynamic byte-for-byte 5-harness render/plugin tests; prose greps couple tests to wording edits."
+        }
+      ],
+      "failure_modes": [
+        {
+          "scenario": "Forgetting to add expert-ui to README.md roster table or adding sibling files in skills/expert-ui/",
+          "mitigation": "scripts/yap check deterministically fails on missing README row, sibling files, >500 lines, or forbidden markers."
+        },
+        {
+          "scenario": "Prematurely closing #86 and #87 before bp3-side red-ink/quest/context.json changes land",
+          "mitigation": "Cross-repo depends_on: [\"bp3:2026-12-12-ui-wireframes-and-mobile-first\"] enforces Quest 1 lands before Quest 3 hands off or releases."
+        },
+        {
+          "scenario": "Over-broad explicit-over-implicit rule breaks legitimate CLI defaults or migration/fixture compatibility shims",
+          "mitigation": "Rule explicitly permits safe fallback adapters confined to explicit migration/fixture seams and standard CLI help/usage defaults."
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "topic": "expert-ui Slice 1 Shape & compact overridable rich-web-ui footer",
+        "before": "Mirrored expert-cli without a Shape section, hedged on HTML scratch mockups, and duplicated prose tests in test/test_yap.sh",
+        "after": "Added explicit ## Shape (Slice 1 ASCII wireframe as single layout truth), kept Output/Inputs/Internals stack-agnostic with a 6-line overridable rich-web-ui footer, recorded add-skill gates in docs/expert-ui-design-record.md, and verified via existing make check",
+        "owner_words": "Exit Pass Simplifier #1-#5 and Red Chair #1-#7 reconciliation",
+        "date": "2026-12-12"
+      },
+      {
+        "topic": "Cross-repo dependency guarding #86 and #87 closure",
+        "before": "No formal dependency tying Quest 3 to bp3 Quest 1 before closing #86/#87",
+        "after": "Added depends_on: [\"bp3:2026-12-12-ui-wireframes-and-mobile-first\"] so bp3-side red-ink/quest/context.json halves land first",
+        "owner_words": "Exit Pass Red Chair #4",
+        "date": "2026-12-12"
+      }
+    ],
+    "red_chair": {
+      "findings": [
+        {
+          "id": "exit-simplifier-1",
+          "layer": "llm",
+          "rule_id": "simplifier.simplify",
+          "severity": "major",
+          "claim": "Keep expert-ui Output/Inputs/Internals stack-agnostic like expert-cli instead of complecting house stack rules throughout.",
+          "evidence": "skills/expert-cli/SKILL.md:1-90, README.md:9-11",
+          "disposition": "settled",
+          "resolution": "Kept Shape/Output/Inputs/Internals 100% stack-agnostic and isolated Ticket #86's requested rich-web-ui defaults into one compact 6-line overridable footer (also satisfying Red Chair #7)."
+        },
+        {
+          "id": "exit-simplifier-2",
+          "layer": "llm",
+          "rule_id": "simplifier.cut",
+          "severity": "major",
+          "claim": "Cut brittle ticket-pinned Markdown prose grep assertions in test/test_yap.sh from both nodes; rely on make check's dynamic 5-harness checks.",
+          "evidence": "scripts/common.sh:55-81, test/test_yap.sh:25-39",
+          "disposition": "settled",
+          "resolution": "Removed test/test_yap.sh edits from both nodes, making ui-lens.1 and craft.1 completely disjoint."
+        },
+        {
+          "id": "exit-red-chair-1",
+          "layer": "llm",
+          "rule_id": "red-chair.add-skill-gates",
+          "severity": "major",
+          "claim": "Adding expert-ui must execute and record add-skill gates (prior-art overlap, 3 positive, 3 near-miss, 2 hostile trigger tests).",
+          "evidence": "README.md:40, skills/add-skill/SKILL.md:15-48, docs/red-ink-design-record.md:1-72",
+          "disposition": "settled",
+          "resolution": "Added docs/expert-ui-design-record.md recording the full add-skill gate table to ui-lens.1."
+        },
+        {
+          "id": "exit-red-chair-2",
+          "layer": "llm",
+          "rule_id": "red-chair.slice-1-contradiction",
+          "severity": "major",
+          "claim": "auto-red-ink starts at Slice 1 Shape while expert-ui lacked a Shape section yet called Output wireframe Slice 1.",
+          "evidence": "skills/expert-cli/SKILL.md:13,88-90",
+          "disposition": "settled",
+          "resolution": "Added explicit ## Shape (Slice 1) section before ## Output in skills/expert-ui/SKILL.md and dropped scratch HTML/SVG hedging (Simplifier #4)."
+        },
+        {
+          "id": "exit-red-chair-3",
+          "layer": "llm",
+          "rule_id": "red-chair.auto-red-ink-header-drift",
+          "severity": "major",
+          "claim": "craft.1 must explicitly update auto-red-ink YAML description ('output-first') and Procedure step 2 to start at shape.",
+          "evidence": "skills/auto-red-ink/SKILL.md:3,28-30",
+          "disposition": "settled",
+          "resolution": "Updated craft.1 intent and layout to sync auto-red-ink frontmatter description and Procedure step 2 to shape-first order and generalized Slice 1 wording (Simplifier #5)."
+        },
+        {
+          "id": "exit-red-chair-4",
+          "layer": "llm",
+          "rule_id": "red-chair.premature-ticket-closure",
+          "severity": "major",
+          "claim": "closes_tickets [86, 87, 42] could close #86/#87 before bp3 Quest 1 lands their red-ink/quest/context.json halves.",
+          "evidence": "bp3 ticket read 86/87",
+          "disposition": "settled",
+          "resolution": "Added cross-repo depends_on: [\"bp3:2026-12-12-ui-wireframes-and-mobile-first\"] enforcing Quest 1 lands before Quest 3 hands off or releases."
+        },
+        {
+          "id": "exit-simplifier-3",
+          "layer": "llm",
+          "rule_id": "simplifier.collapse",
+          "severity": "minor",
+          "claim": "Place explicit-over-implicit once per skill and prune duplicate fallback-craft clause in code-writer Step 1.",
+          "evidence": "skills/design/SKILL.md:82-96,118-135, skills/code-writer/SKILL.md:38-42,56-60",
+          "disposition": "settled",
+          "resolution": "Scoped design/SKILL.md to Rules only and code-writer/SKILL.md to Step 4 while pruning Step 1's duplicate fallback clause."
+        },
+        {
+          "id": "exit-red-chair-5",
+          "layer": "llm",
+          "rule_id": "red-chair.rollback-stale-global-skill",
+          "severity": "minor",
+          "claim": "yap install does not prune removed skills unless listed in retired-skills.json.",
+          "evidence": "scripts/install.sh:147-152, README.md:228",
+          "disposition": "settled",
+          "resolution": "Updated blast_radius.rollback to document retired-skills.json pruning if reverting after global install, and added skills/red-ink-diff/SKILL.md to scope.out (Red Chair #6)."
+        }
+      ],
+      "open_questions": [],
+      "context_citations": []
+    },
+    "nodes": [
+      {
+        "id": "node-ui-lens-1-add-expert-ui-skill",
+        "node": "ui-lens.1",
+        "title": "add-expert-ui-skill",
+        "tldr": "Author portable expert-ui design lens skill with Slice 1 Shape, add-skill design record, and README roster row",
+        "kind": "code",
+        "lane": "standard",
+        "depends_on": [],
+        "intent": "Create skills/expert-ui/SKILL.md (single-file portable lens <=130 lines: ## Shape for Slice 1 ASCII UI wireframe across mobile <768px and desktop >=1280px as single layout truth; ## Output for mobile-first breakpoints <768px / 768..1279px / >=1280px, 320px/390px zero viewport overflow without root overflow-x: hidden clipping, scoped table/chart overflow-x: auto, >=24px/44px touch targets; ## Inputs for keyboard-safe Vim Normal-mode rails yielding in editable controls/IME/modifiers + Esc + ?; ## Internals for server-authoritative rev and symmetric mount/unmount teardown avoiding display: none leaks; ## Walk order; and a compact 6-line overridable rich-web-ui default reference covering Svelte 5 Runes + TS offline Vite embedded into OCaml static assets, zero runtime Node/CDN, dockview-core + lightweight-charts + SSE, and CSRF/CSP/no-innerHTML), add docs/expert-ui-design-record.md with add-skill prior-art overlap and 3 positive / 3 near-miss / 2 hostile trigger tests, and add expert-ui to README.md roster table.",
+        "output": "skills/expert-ui/SKILL.md, docs/expert-ui-design-record.md, README.md",
+        "acceptance": {
+          "objective": "Verify expert-ui passes add-skill gates, yap check, README roster validation, and multi-harness render/plugin checks across all 5 harnesses.",
+          "prove_by": [
+            "make check (runs shellcheck, ./scripts/yap check showing 23 skills, and ./test/test_yap.sh verifying pi, claude, codex, muse, gemini renders)",
+            "wc -l skills/expert-ui/SKILL.md (<= 130 lines) && test -f docs/expert-ui-design-record.md"
+          ],
+          "done_when": "skills/expert-ui/SKILL.md is <=130 lines, docs/expert-ui-design-record.md records all 8 trigger cases + prior-art overlap, README.md lists expert-ui, and make check exits 0.",
+          "trace": [
+            "design trace: ./scripts/yap check -> yap check: ok (23 skills)",
+            "design trace: make check -> test_yap: ok across all 5 harnesses"
+          ]
+        }
+      },
+      {
+        "id": "node-craft-1-auto-red-ink-and-explicit-boundary-rules",
+        "node": "craft.1",
+        "title": "auto-red-ink-and-explicit-boundary-rules",
+        "tldr": "Add Slice 1 Shape separation check and expert-ui index to auto-red-ink plus explicit-over-implicit craft in design and code-writer",
+        "kind": "code",
+        "lane": "standard",
+        "depends_on": [],
+        "intent": "Update skills/auto-red-ink/SKILL.md (sync YAML description and Procedure step 2 to start at Slice 1 Shape with general ops-telemetry vs domain-mutation separation and generic-primitive checks, add expert-ui to Expert index, and replace the stale same-repo red-ink edit claim); add portable explicit-over-implicit boundary rule once in skills/design/SKILL.md (Rules) and once in skills/code-writer/SKILL.md (Step 4, pruning the duplicate fallback-craft clause in Step 1 lines 38-42) sparing explicit migration/fixture seams.",
+        "output": "skills/auto-red-ink/SKILL.md, skills/design/SKILL.md, skills/code-writer/SKILL.md",
+        "acceptance": {
+          "objective": "Verify auto-red-ink, design, and code-writer carry the synchronized Slice 1 Shape separation check, expert-ui dispatch, and non-duplicated explicit-over-implicit craft rules and pass make check cleanly.",
+          "prove_by": [
+            "make check (shellcheck, ./scripts/yap check, and ./test/test_yap.sh across all 5 harnesses)"
+          ],
+          "done_when": "All 3 skills pass ./scripts/yap check and make check with zero warnings or regressions.",
+          "trace": [
+            "design trace: grep -n 'expert-ui' skills/auto-red-ink/SKILL.md -> matches Expert index",
+            "design trace: head -n 5 skills/auto-red-ink/SKILL.md -> leads with shape before output",
+            "design trace: make check -> test_yap: ok across all 5 harnesses"
+          ]
+        }
+      }
+    ]
+  }
+}
